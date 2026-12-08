@@ -54,13 +54,13 @@ replace_once(strings, '<string name="app_name">Ametrine</string>', '<string name
 # Keep the user's own BIOS private: if supplied to a private build it is installed and selected
 # automatically on first library scan. Public builds simply keep the manual BIOS import path.
 bios_repo = root / "app/src/main/java/com/kira3/ametrine/data/BiosRepository.kt"
-data = bios_repo.read_text(encoding="utf-8")
-replace_once(data,
+replace_once(bios_repo,
     '    private val contentResolver = context.applicationContext.contentResolver',
     '    private val appContext = context.applicationContext\n    private val contentResolver = appContext.contentResolver')
-replace_once(data,
+replace_once(bios_repo,
     '    suspend fun installed(): List<Bios> = withContext(Dispatchers.IO) {\n        core.biosDir.listFiles().orEmpty()',
     '    suspend fun installed(): List<Bios> = withContext(Dispatchers.IO) {\n        installBundledBiosIfAvailable()\n        core.biosDir.listFiles().orEmpty()')
+data = bios_repo.read_text(encoding="utf-8")
 marker = '    private suspend fun readInstalled(name: String): Bios? {'
 if data.count(marker) != 1:
     raise SystemExit("Could not locate BIOS repository insertion point")
