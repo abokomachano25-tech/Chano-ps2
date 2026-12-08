@@ -105,10 +105,10 @@ data = activity.read_text(encoding="utf-8")
 data = replace_text_once(data,
     '    private val gamepad by lazy { GamepadInput(core) }',
     '    private val gamepad by lazy { GamepadInput(core, port = 0) }\n    private val gamepad2 by lazy { GamepadInput(core, port = 1) }')
-replace_once(data,
+data = replace_text_once(data,
     '        gamepad.onControllerUsed = { touchPadVisible = false }',
     '        gamepad.onControllerUsed = { touchPadVisible = false }\n        gamepad2.onControllerUsed = { touchPadVisible = false }')
-replace_once(data,
+data = replace_text_once(data,
     '        settings?.let { gamepad.configure(it.controls) }',
     '        settings?.let {\n            gamepad.configure(it.controls)\n            gamepad2.configure(it.controls)\n        }')
 data, release_count = re.subn(
@@ -118,10 +118,10 @@ data, release_count = re.subn(
 )
 if release_count < 1:
     raise SystemExit("No controller release points found")
-replace_once(data,
+data = replace_text_once(data,
     '        return gamepad.onKeyEvent(event) || super.dispatchKeyEvent(event)',
     '        return gamepadForDevice(event.deviceId).onKeyEvent(event) || super.dispatchKeyEvent(event)')
-replace_once(data,
+data = replace_text_once(data,
     '        return gamepad.onMotionEvent(event) || super.dispatchGenericMotionEvent(event)',
     '        return gamepadForDevice(event.deviceId).onMotionEvent(event) || super.dispatchGenericMotionEvent(event)')
 menu_marker = '    private fun menuKeyEvent(event: KeyEvent): KeyEvent {'
