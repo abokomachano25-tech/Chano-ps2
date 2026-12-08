@@ -1,38 +1,59 @@
 # CHANO ps2
 
-Application Android TV en français, avec une version Android minimale fixée à **Android 10 (API 29)** et une cible de compilation Android 14 (API 34). Le projet est prévu pour Android 10 et versions ultérieures, sous réserve de compatibilité matérielle.
+**CHANO ps2** est une application Android basée sur le véritable moteur d'émulation PS2 **ARMSX2** (fork ARM64 de PCSX2) et son intégration Android Ametrine.
 
-## Objectifs
-- Interface Android TV en français et navigation à la télécommande.
-- Détection des manettes USB et Bluetooth.
-- Deux ports de commande indépendants, Joueur 1 et Joueur 2, pour les jeux compatibles multijoueur local.
-- Contrôleur iPhone via le réseau Wi-Fi local.
-- Profils graphiques Chano : Compatibilité, Équilibré, HD et Ultra HD.
-- Fonctionnement hors ligne visé.
+## Compatibilité visée
 
-## Moteur PS2
-Le dépôt référence le cœur open source **ARMSX2** (fork ARM64 de PCSX2, GPL-3.0) dans `external/armsx2`. Ametrine sert de référence pour sa construction Android.
+- Android 10 minimum (API 29).
+- Cible Android 14 (API 34).
+- Compilation avec Android SDK 37, NDK 29 et CMake 3.31.6, requis par la version actuelle du moteur.
+- ABI native : `arm64-v8a`. Les téléviseurs 32 bits ne sont pas pris en charge par ce moteur.
+- Le matériel doit disposer d'un processeur et d'un GPU suffisamment puissants. Les appareils utilisant des pages mémoire de 16 Ko ne sont pas pris en charge par la version amont actuelle.
 
-Voir [la note d'intégration](docs/INTEGRATION_MOTEUR_PS2.md).
+La compatibilité Android 10+ ne garantit donc pas que chaque téléviseur puisse émuler correctement tous les jeux PS2.
 
-## État actuel
-Le dépôt contient une base Android TV, une interface initiale, la détection des périphériques Gamepad/joystick et un workflow GitHub Actions qui construit un APK debug de cette base. **Le moteur PS2 n'est pas encore relié à l'application : cet APK n'est donc pas encore un émulateur PS2 jouable.** Les deux ports de manette, la liaison du BIOS au moteur PS2, le chargement des jeux et le rendu PS2 restent à intégrer et tester.
+## Moteur et fonctions
 
-La compatibilité Android 10+ est configurée au niveau de l'application ; elle ne garantit pas que chaque téléviseur possède un processeur et un GPU assez puissants pour émuler la PS2.
+- Moteur PS2 natif ARMSX2/PCSX2, compilé avec l'application Android Ametrine.
+- Bibliothèque de jeux, BIOS, paramètres graphiques et audio, sauvegardes et états rapides fournis par la base Ametrine.
+- Patch CHANO pour le nom de l'application, les premières traductions françaises et le ciblage Android 14.
+- Routage prévu des deux premières manettes physiques vers les ports PS2 1 et 2. Le multijoueur dépend du jeu PS2 et doit être testé avec deux manettes sur le téléviseur.
+- Interface française partielle : les écrans principaux de bibliothèque, BIOS et paramètres sont traduits ; des écrans avancés peuvent encore afficher des textes anglais.
 
 ## BIOS et jeux
-Aucun BIOS Sony n'est stocké dans le dépôt public. Le projet sait copier automatiquement au premier démarrage un BIOS personnel pré-emballé dans `app/src/main/assets/bios/`, puis le conserver dans le stockage privé de l'application. Si l'asset privé n'est pas présent, l'import manuel depuis l'interface reste disponible. Les jeux restent à fournir par l'utilisateur.
 
-## Préparer une compilation privée avec le BIOS personnel
+Aucun BIOS Sony ni jeu commercial n'est distribué dans le dépôt public. Utilise uniquement un BIOS extrait d'une console que tu es autorisé à utiliser et tes propres copies de jeux.
 
-Le fichier BIOS personnel ne doit **jamais** être ajouté au dépôt Git public. Pour fabriquer localement un APK qui l'inclut :
+Le script de patch installe automatiquement le BIOS personnel s'il a été placé dans les assets privés avant la compilation. Au premier scan de la bibliothèque, l'application le copie dans son dossier privé et le sélectionne. Sans asset privé, l'import manuel reste disponible.
+
+Pour préparer une compilation privée avec ton BIOS :
 
 ```bash
+git clone --recurse-submodules https://github.com/abokomachano25-tech/Chano-ps2.git
+cd Chano-ps2
 bash scripts/package-private-bios.sh "/chemin/SCPH-70004_BIOS_V12_PAL_200.BIN"
-gradle :app:assembleDebug
+python3 scripts/patch-ametrine.py external/ametrine
+bash external/ametrine/scripts/setup-armsx2.sh
+cd external/ametrine
+./gradlew :app:assembleDebug
 ```
 
-Le script vérifie le nom et la taille attendue de 4 194 304 octets, puis place le fichier dans un dossier explicitement exclu par `.gitignore`. Au premier lancement, l'application le copie dans son dossier privé si aucun BIOS n'y existe déjà. Le workflow GitHub public ne reçoit ni ne publie ce fichier.
+Le fichier BIOS est exclu de Git par `.gitignore`. Ne le pousse jamais sur GitHub.
 
-## Compilation
-Le workflow GitHub Actions utilise Java 17 et Gradle 8.9 et publie l'APK debug comme artefact. Il ne compile pas encore le moteur natif ARMSX2.
+## Compilation de test GitHub
+
+Le workflow GitHub Actions :
+1. récupère les sous-modules Ametrine et ARMSX2 ;
+2. installe Java 25, Android SDK 37, NDK 29 et CMake 3.31.6 ;
+3. applique le patch CHANO ;
+4. prépare les dépendances natives et compile l'APK debug.
+
+L'APK n'est publiable comme artefact qu'après réussite de toutes ces étapes. Le BIOS personnel n'est pas inclus dans la compilation publique.
+
+## Fonctions encore à terminer / vérifier
+
+Le moteur natif et le lancement réel des jeux doivent être validés sur la TV cible. L'affectation de deux manettes doit être testée avec des contrôleurs réels. Le contrôleur iPhone via Wi-Fi, une interface Android TV entièrement optimisée, les profils Chano Graphics Enhancer et la traduction complète restent des développements séparés.
+
+## Licences
+
+Ametrine et ARMSX2/PCSX2 sont sous GPL-3.0 ou ultérieure. Les notices et licences des dépendances doivent être conservées et les sources correspondantes fournies lors de toute redistribution d'un APK dérivé. CHANO ps2 n'est pas affilié à Sony, PCSX2 ou ARMSX2.
