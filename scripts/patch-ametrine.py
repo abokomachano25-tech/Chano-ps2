@@ -73,6 +73,137 @@ replace_once(strings, '<string name="app_name">Ametrine</string>', '<string name
 # BIOS is deliberately not bundled or auto-installed. Users import their own BIOS
 # through the emulator's existing BIOS screen / file picker.
 
+# Optional browser-based iPhone controller, isolated to the local Wi-Fi network.
+wifi = root / "app/src/main/java/com/kira3/ametrine/emulation/input/ChanoWifiPadServer.kt"
+wifi.parent.mkdir(parents=True, exist_ok=True)
+wifi.write_text(r'''package com.kira3.ametrine.emulation.input
+
+import android.util.Log
+import com.kira3.ametrine.emucore.EmulatorCore
+import com.kira3.ametrine.emucore.PadButton
+import com.kira3.ametrine.emucore.PadStick
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.net.Inet4Address
+import java.net.NetworkInterface
+import java.net.ServerSocket
+import java.net.URLDecoder
+import java.security.SecureRandom
+import java.util.Collections
+import kotlin.concurrent.thread
+
+/** Token-protected browser gamepad. It works offline on the same LAN as the TV. */
+class ChanoWifiPadServer(private val core: EmulatorCore) {
+    private val socket = ServerSocket(0)
+    private val token = ByteArray(16).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
+    @Volatile private var running = false
+    val url: String get() = "http://\${localIp()}: \${socket.localPort}/?k=\$token".replace(": ", ":")
+    fun start() {
+        if (running) return
+        running = true
+        thread(name = "ChanoWifiPad", isDaemon = true) {
+            while (running) try { socket.accept().use { serve(it) } }
+            catch (e: Exception) { if (running) Log.w("ChanoWifiPad", "LAN controller error", e) }
+        }
+    }
+    fun stop() {
+        running = false
+        runCatching { socket.close() }
+        release()
+    }
+    private fun serve(client: java.net.Socket) {
+        client.soTimeout = 2500
+        val reader = BufferedReader(InputStreamReader(client.getInputStream(), Charsets.UTF_8))
+        val req = reader.readLine()?.split(" ") ?: return
+        if (req.size < 2) return
+        val method = req[0]
+        val target = req[1]
+        val params = parse(target.substringAfter("?", ""))
+        if (params["k"] != token) { reply(client, 403, "Accès refusé"); return }
+        var size = 0
+        while (true) {
+            val line = reader.readLine() ?: break
+            if (line.isEmpty()) break
+            if (line.startsWith("Content-Length:", true)) size = line.substringAfter(":").trim().toIntOrNull()?.coerceIn(0, 2048) ?: 0
+        }
+        when {
+            method == "GET" && target.substringBefore("?") == "/" -> reply(client, 200, page())
+            method == "POST" && target.substringBefore("?") == "/input" -> {
+                val chars = CharArray(size); var n = 0
+                while (n < size) { val got = reader.read(chars, n, size - n); if (got <= 0) break; n += got }
+                input(parse(String(chars, 0, n))); reply(client, 200, "OK")
+            }
+            else -> reply(client, 404, "Introuvable")
+        }
+    }
+    private fun parse(s: String) = s.split("&").filter { it.isNotBlank() }.associate {
+        URLDecoder.decode(it.substringBefore("="), "UTF-8") to URLDecoder.decode(it.substringAfter("=", ""), "UTF-8")
+    }
+    private fun input(v: Map<String, String>) {
+        val held = v["buttons"].orEmpty().split(",").toSet()
+        val map = mapOf("up" to PadButton.Up, "down" to PadButton.Down, "left" to PadButton.Left,
+            "right" to PadButton.Right, "cross" to PadButton.Cross, "circle" to PadButton.Circle,
+            "square" to PadButton.Square, "triangle" to PadButton.Triangle, "l1" to PadButton.L1,
+            "r1" to PadButton.R1, "start" to PadButton.Start, "select" to PadButton.Select)
+        map.forEach { (name, button) -> core.setPadButton(1, button, name in held) }
+        core.setPadStick(1, PadStick.Left, v["x"]?.toFloatOrNull()?.coerceIn(-1f, 1f) ?: 0f,
+            v["y"]?.toFloatOrNull()?.coerceIn(-1f, 1f) ?: 0f)
+    }
+    private fun release() {
+        listOf(PadButton.Up, PadButton.Down, PadButton.Left, PadButton.Right, PadButton.Cross,
+            PadButton.Circle, PadButton.Square, PadButton.Triangle, PadButton.L1, PadButton.R1,
+            PadButton.Start, PadButton.Select).forEach { core.setPadButton(1, it, false) }
+        core.setPadStick(1, PadStick.Left, 0f, 0f)
+    }
+    private fun reply(client: java.net.Socket, code: Int, body: String) {
+        val bytes = body.toByteArray(Charsets.UTF_8)
+        val reason = if (code == 200) "OK" else if (code == 403) "Forbidden" else "Not Found"
+        val head = "HTTP/1.1 \$code \$reason\\r\\nContent-Type: text/html; charset=utf-8\\r\\nContent-Length: \${bytes.size}\\r\\nConnection: close\\r\\nCache-Control: no-store\\r\\n\\r\\n"
+        client.getOutputStream().apply { write(head.toByteArray(Charsets.US_ASCII)); write(bytes); flush() }
+    }
+    private fun localIp(): String = try {
+        Collections.list(NetworkInterface.getNetworkInterfaces()).asSequence()
+            .filter { it.isUp && !it.isLoopback }
+            .flatMap { Collections.list(it.inetAddresses).asSequence() }
+            .filterIsInstance<Inet4Address>().firstOrNull { !it.isLoopbackAddress && !it.isLinkLocalAddress }
+            ?.hostAddress ?: "IP_DE_LA_TV"
+    } catch (_: Exception) { "IP_DE_LA_TV" }
+
+    private fun page() = """<!doctype html><html lang="fr"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>CHANO ps2</title>
+<style>*{box-sizing:border-box;touch-action:none}body{margin:0;padding:16px;background:#101522;color:white;font:16px system-ui}h2{text-align:center;color:#35d0ba}main{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:650px;margin:auto}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}button{min-height:58px;border:1px solid #526078;border-radius:14px;background:#263247;color:white;font-size:18px;font-weight:bold}button.on{background:#168f83}#stick{height:170px;width:170px;max-width:100%;margin:14px auto;border:2px solid #526078;border-radius:50%;position:relative}#nub{position:absolute;left:50%;top:50%;width:60px;height:60px;border-radius:50%;background:#35d0ba;transform:translate(-50%,-50%)}p{text-align:center;color:#35d0ba}</style>
+<h2>CHANO ps2 · Joueur 2</h2><p>iPhone et télévision sur le même Wi-Fi</p><main><section><div class="grid"><button data-b="up">▲</button><span></span><span></span><button data-b="left">◀</button><button data-b="down">▼</button><button data-b="right">▶</button></div><div id="stick"><div id="nub"></div></div></section><section><div class="grid"><button data-b="triangle">△</button><span></span><button data-b="square">□</button><button data-b="cross">✕</button><span></span><button data-b="circle">○</button><button data-b="l1">L1</button><button data-b="start">START</button><button data-b="r1">R1</button><button data-b="select">SELECT</button></div></section></main><p id="state">Manette prête</p>
+<script>const token=new URLSearchParams(location.search).get("k")||"",held=new Set(),state=document.getElementById("state");let x=0,y=0,busy=false;function send(){if(busy)return;busy=true;fetch("/input?k="+encodeURIComponent(token),{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({buttons:[...held].join(","),x,y})}).then(r=>state.textContent=r.ok?"Manette connectée":"Erreur").catch(()=>state.textContent="Connexion perdue").finally(()=>busy=false)}document.querySelectorAll("[data-b]").forEach(b=>{let n=b.dataset.b;function down(e){e.preventDefault();held.add(n);b.classList.add("on");send()}function up(e){e.preventDefault();held.delete(n);b.classList.remove("on");send()}b.addEventListener("pointerdown",down);b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up)});let stick=document.getElementById("stick"),nub=document.getElementById("nub");function move(e){let r=stick.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2,lim=r.width*.34,d=Math.hypot(dx,dy);if(d>lim){dx*=lim/d;dy*=lim/d}x=+(dx/lim).toFixed(2);y=+(dy/lim).toFixed(2);nub.style.left=(50+x*34)+"%";nub.style.top=(50+y*34)+"%";send()}function center(){x=0;y=0;nub.style.left="50%";nub.style.top="50%";send()}stick.addEventListener("pointerdown",e=>{stick.setPointerCapture(e.pointerId);move(e)});stick.addEventListener("pointermove",e=>{if(e.buttons)move(e)});stick.addEventListener("pointerup",center);stick.addEventListener("pointercancel",center);setInterval(send,120);</script></html>"""
+''', encoding="utf-8")
+
+activity = root / "app/src/main/java/com/kira3/ametrine/emulation/EmulationActivity.kt"
+data = activity.read_text(encoding="utf-8")
+data = replace_text_once(data, '    private val gamepad by lazy { GamepadInput(core) }',
+    '    private val gamepad by lazy { GamepadInput(core) }\n    private var chanoWifiPad: ChanoWifiPadServer? = null')
+data = replace_text_once(data, '    override fun onStart() {\n        super.onStart()',
+'''    override fun onStart() {
+        super.onStart()
+        if (!editPadOnly && recordKey != null && chanoWifiPad == null) {
+            runCatching {
+                ChanoWifiPadServer(core).also { server ->
+                    chanoWifiPad = server
+                    server.start()
+                    Toast.makeText(this, "Manette iPhone : \${server.url}", Toast.LENGTH_LONG).show()
+                }
+            }.onFailure { Log.w(TAG, "CHANO Wi-Fi controller failed to start", it) }
+        }''')
+data = replace_text_once(data, '    override fun onStop() {\n        super.onStop()',
+'''    override fun onStop() {
+        super.onStop()
+        chanoWifiPad?.stop()
+        chanoWifiPad = null''')
+data = replace_text_once(data, '    override fun onDestroy() {\n        super.onDestroy()',
+'''    override fun onDestroy() {
+        chanoWifiPad?.stop()
+        chanoWifiPad = null
+        super.onDestroy()''')
+activity.write_text(data, encoding="utf-8")
+
+
 # Separate physical controllers are assigned to the two independent PS2 ports.
 activity = root / "app/src/main/java/com/kira3/ametrine/emulation/EmulationActivity.kt"
 data = activity.read_text(encoding="utf-8")
