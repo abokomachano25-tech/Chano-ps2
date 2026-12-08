@@ -50,6 +50,20 @@ replace_once(manifest,
     '<category android:name="android.intent.category.LAUNCHER" />',
     '<category android:name="android.intent.category.LAUNCHER" />\n                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />')
 
+# Scalable banner for Android TV launchers.
+replace_once(manifest, 'android:name=".MainActivity"', 'android:banner="@drawable/chano_tv_banner"\\n            android:name=".MainActivity"')
+banner = root / "app/src/main/res/drawable/chano_tv_banner.xml"
+banner.parent.mkdir(parents=True, exist_ok=True)
+banner.write_text('''<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp" android:height="180dp" android:viewportWidth="320" android:viewportHeight="180">
+    <path android:fillColor="#101522" android:pathData="M0,0h320v180h-320z"/>
+    <path android:fillColor="#35D0BA" android:pathData="M38,67h62c13,0 22,8 25,21l7,27c2,9 -8,16 -16,10l-21,-16h-52l-21,16c-8,6 -18,-1 -16,-10l7,-27c3,-13 12,-21 25,-21z"/>
+    <path android:fillColor="#101522" android:pathData="M55,79h10v30h-10zM45,89h30v10h-30z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M158,65h8v50h-8zM174,65h8v50h-8zM190,65h8v50h-8zM206,65h8v50h-8z"/>
+</vector>
+''', encoding="utf-8")
+
 strings = root / "app/src/main/res/values/strings.xml"
 replace_once(strings, '<string name="app_name">Ametrine</string>', '<string name="app_name">CHANO ps2</string>')
 
@@ -170,7 +184,7 @@ fr_data = fr.read_text(encoding='utf-8')
 known = set(re.findall(r'<string name="([^"]+)"', fr_data))
 for key, value in translations.items():
     if key not in known:
-        fr_data = fr_data.replace('</resources>', f'    <string name="{key}">{value}</string>\\n</resources>')
+        fr_data = fr_data.replace('</resources>', f'    <string name="{key}">{value}</string>\n</resources>')
 fr.write_text(fr_data, encoding='utf-8')
 
 print(f"CHANO patch applied. Release-all sites updated: {release_count}")
