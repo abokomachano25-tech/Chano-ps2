@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply CHANO branding, French core strings, bundled personal BIOS support and P2 input to Ametrine."""
+"""Apply CHANO branding, French core strings and two-controller input to Ametrine."""
 from pathlib import Path
 import re
 import sys
@@ -53,47 +53,8 @@ replace_once(manifest,
 strings = root / "app/src/main/res/values/strings.xml"
 replace_once(strings, '<string name="app_name">Ametrine</string>', '<string name="app_name">CHANO ps2</string>')
 
-# Keep the user's own BIOS private: if supplied to a private build it is installed and selected
-# automatically on first library scan. Public builds simply keep the manual BIOS import path.
-bios_repo = root / "app/src/main/java/com/kira3/ametrine/data/BiosRepository.kt"
-replace_once(bios_repo,
-    '    private val contentResolver = context.applicationContext.contentResolver',
-    '    private val appContext = context.applicationContext\n    private val contentResolver = appContext.contentResolver')
-replace_once(bios_repo,
-    '    suspend fun installed(): List<Bios> = withContext(Dispatchers.IO) {\n        core.biosDir.listFiles().orEmpty()',
-    '    suspend fun installed(): List<Bios> = withContext(Dispatchers.IO) {\n        installBundledBiosIfAvailable()\n        core.biosDir.listFiles().orEmpty()')
-data = bios_repo.read_text(encoding="utf-8")
-marker = '    private suspend fun readInstalled(name: String): Bios? {'
-if data.count(marker) != 1:
-    raise SystemExit("Could not locate BIOS repository insertion point")
-installer = '''    private suspend fun installBundledBiosIfAvailable() {
-        val name = "SCPH-70004_BIOS_V12_PAL_200.BIN"
-        val target = File(core.biosDir, name)
-        if (!target.isFile || target.length() != 4_194_304L) {
-            val temp = File(core.biosDir, "$name.tmp")
-            runCatching {
-                core.biosDir.mkdirs()
-                appContext.assets.open("bios/$name").use { input ->
-                    temp.outputStream().buffered().use { output -> input.copyTo(output) }
-                }
-                if (temp.length() == 4_194_304L) {
-                    if (target.exists()) target.delete()
-                    check(temp.renameTo(target)) { "Could not install bundled BIOS" }
-                } else {
-                    temp.delete()
-                }
-            }.onFailure { temp.delete() } // Public builds do not contain a private BIOS asset.
-        }
-        if (target.isFile && target.length() == 4_194_304L &&
-            preferences.biosFileName.first() == null
-        ) {
-            preferences.setBiosFileName(name)
-        }
-    }
-
-'''
-data = data.replace(marker, installer + marker)
-bios_repo.write_text(data, encoding="utf-8")
+# BIOS is deliberately not bundled or auto-installed. Users import their own BIOS
+# through the emulator's existing BIOS screen / file picker.
 
 # Separate physical controllers are assigned to the two independent PS2 ports.
 activity = root / "app/src/main/java/com/kira3/ametrine/emulation/EmulationActivity.kt"
