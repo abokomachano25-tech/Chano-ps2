@@ -3,3 +3,9 @@
 	url = https://github.com/kiraponz/ARMSX2.git
 	branch = ametrine
 	shallow = true
+
+[submodule "external/ametrine"]
+	path = external/ametrine
+	url = https://github.com/kiraponz/Ametrine.git
+	branch = main
+	shallow = true
