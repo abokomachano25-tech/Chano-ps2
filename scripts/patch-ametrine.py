@@ -177,6 +177,7 @@ class ChanoWifiPadServer(private val core: EmulatorCore) {
 
 activity = root / "app/src/main/java/com/kira3/ametrine/emulation/EmulationActivity.kt"
 data = activity.read_text(encoding="utf-8")
+data = replace_text_once(data, "import com.kira3.ametrine.emulation.input.GamepadInput", "import com.kira3.ametrine.emulation.input.GamepadInput\\nimport com.kira3.ametrine.emulation.input.ChanoWifiPadServer")
 data = replace_text_once(data, '    private val gamepad by lazy { GamepadInput(core) }',
     '    private val gamepad by lazy { GamepadInput(core) }\n    private var chanoWifiPad: ChanoWifiPadServer? = null')
 data = replace_text_once(data, '    override fun onStart() {\n        super.onStart()',
