@@ -12,7 +12,7 @@ CHANO ps2 référence le cœur **ARMSX2**, fork ARM64 de PCSX2, sous licence GPL
 ## Compatibilité Android
 
 - Version minimale demandée pour CHANO ps2 : **Android 10 (API 29)**.
-- Cible de compilation : Android 15 (API 35), compatible avec les versions Android 10 et ultérieures dans la limite des capacités du matériel.
+- Cible de compilation : Android 14 (API 34), correspondant au SDK de la télévision de test, compatible avec les versions Android 10 et ultérieures dans la limite des capacités du matériel.
 - La télévision de développement annoncée par l'utilisateur fonctionne sous Android 14.
 - Le moteur Android de référence Ametrine indique une cible matérielle `arm64-v8a` et une limite connue concernant les appareils à pages mémoire de 16 Ko. Cette contrainte doit être vérifiée sur le téléviseur réel ; Android 10+ ne garantit pas à lui seul la compatibilité du moteur.
 - Les performances PS2 dépendent fortement du processeur, du GPU, de la mémoire et des pilotes graphiques du téléviseur.
