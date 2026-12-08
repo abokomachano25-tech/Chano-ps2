@@ -105,12 +105,14 @@ class MainActivity : ComponentActivity(), InputManager.InputDeviceListener {
     }
 
     private fun refreshControllers() {
-        val found = InputDevice.getDeviceIds().toList().mapNotNull { id ->
-            val device = InputDevice.getDevice(id) ?: return@mapNotNull null
-            val sources = device.sources
-            val gamepad = sources and InputDevice.SOURCE_GAMEPAD == InputDevice.SOURCE_GAMEPAD
-            val joystick = sources and InputDevice.SOURCE_JOYSTICK == InputDevice.SOURCE_JOYSTICK
-            if (gamepad || joystick) device.name else null
+        val found = buildList {
+            for (id in InputDevice.getDeviceIds()) {
+                val device = InputDevice.getDevice(id) ?: continue
+                val sources = device.sources
+                val gamepad = sources and InputDevice.SOURCE_GAMEPAD == InputDevice.SOURCE_GAMEPAD
+                val joystick = sources and InputDevice.SOURCE_JOYSTICK == InputDevice.SOURCE_JOYSTICK
+                if (gamepad || joystick) add(device.name)
+            }
         }.distinct()
         controllers.clear()
         controllers.addAll(found)
