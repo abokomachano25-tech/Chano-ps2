@@ -35,6 +35,19 @@ for module_gradle in (root / "app/build.gradle.kts", root / "emucore/build.gradl
         raise SystemExit(f"Could not set compile SDK 36 in {module_gradle}")
     module_gradle.write_text(module_data, encoding="utf-8")
 
+# Make the app visible and navigable from Android TV launchers and remotes.
+manifest = root / "app/src/main/AndroidManifest.xml"
+replace_once(manifest,
+    '<manifest xmlns:android="http://schemas.android.com/apk/res/android">',
+    '<manifest xmlns:android="http://schemas.android.com/apk/res/android">\\n'
+    '    <uses-feature android:name="android.software.leanback" android:required="false" />\\n'
+    '    <uses-feature android:name="android.hardware.gamepad" android:required="false" />\\n'
+    '    <uses-feature android:name="android.hardware.usb.host" android:required="false" />\\n'
+    '    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />')
+replace_once(manifest,
+    '<category android:name="android.intent.category.LAUNCHER" />',
+    '<category android:name="android.intent.category.LAUNCHER" />\\n                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />')
+
 strings = root / "app/src/main/res/values/strings.xml"
 replace_once(strings, '<string name="app_name">Ametrine</string>', '<string name="app_name">CHANO ps2</string>')
 
