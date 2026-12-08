@@ -6,7 +6,7 @@
 
 - Android 10 minimum (API 29).
 - Cible Android 14 (API 34).
-- Compilation avec Android SDK 37, NDK 29 et CMake 3.31.6, requis par la version actuelle du moteur.
+- Compilation avec Android SDK 36, NDK 29 et CMake 3.31.6, requis par la version actuelle du moteur.
 - ABI native : `arm64-v8a`. Les téléviseurs 32 bits ne sont pas pris en charge par ce moteur.
 - Le matériel doit disposer d'un processeur et d'un GPU suffisamment puissants. Les appareils utilisant des pages mémoire de 16 Ko ne sont pas pris en charge par la version amont actuelle.
 
@@ -44,7 +44,7 @@ Le fichier BIOS est exclu de Git par `.gitignore`. Ne le pousse jamais sur GitHu
 
 Le workflow GitHub Actions :
 1. récupère les sous-modules Ametrine et ARMSX2 ;
-2. installe Java 25, Android SDK 37, NDK 29 et CMake 3.31.6 ;
+2. installe Java 25, Android SDK 36, NDK 29 et CMake 3.31.6 ;
 3. applique le patch CHANO ;
 4. prépare les dépendances natives et compile l'APK debug.
 
