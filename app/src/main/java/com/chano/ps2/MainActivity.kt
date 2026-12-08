@@ -35,6 +35,7 @@ class MainActivity : ComponentActivity(), InputManager.InputDeviceListener {
         inputManager = getSystemService(INPUT_SERVICE) as InputManager
         inputManager.registerInputDeviceListener(this, null)
         refreshControllers()
+        installBundledBiosIfAvailable()
         refreshLibrary()
 
         val gamePicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -77,6 +78,21 @@ class MainActivity : ComponentActivity(), InputManager.InputDeviceListener {
             refreshLibrary()
         } catch (_: Exception) {
             // A failed import can be retried by selecting the file again.
+        }
+    }
+
+    /** Copies the privately bundled BIOS into app storage on first launch. */
+    private fun installBundledBiosIfAvailable() {
+        val destinationDir = File(getExternalFilesDir(null) ?: filesDir, "bios")
+        val destination = File(destinationDir, "SCPH-70004_BIOS_V12_PAL_200.BIN")
+        if (destination.exists() && destination.length() > 0L) return
+        try {
+            assets.open("bios/SCPH-70004_BIOS_V12_PAL_200.BIN").use { input ->
+                if (!destinationDir.exists()) destinationDir.mkdirs()
+                destination.outputStream().buffered().use { output -> input.copyTo(output) }
+            }
+        } catch (_: java.io.IOException) {
+            // Public builds omit the personal BIOS asset; manual import remains available.
         }
     }
 
