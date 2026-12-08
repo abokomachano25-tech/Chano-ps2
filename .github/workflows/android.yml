@@ -47,9 +47,29 @@ jobs:
         working-directory: external/ametrine
         run: ./gradlew --no-daemon :app:assembleDebug
 
+      - name: Vérifier et préparer l'APK CHANO ps2
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find external/ametrine/app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -type f | head -n 1)"
+          test -n "$APK"
+          BADGING="$("$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt" dump badging "$APK")"
+          grep -q "sdkVersion:'29'" <<< "$BADGING"
+          grep -q "targetSdkVersion:'34'" <<< "$BADGING"
+          unzip -l "$APK" | grep -q 'lib/arm64-v8a/'
+          if unzip -l "$APK" | grep -q 'assets/bios/SCPH-70004_BIOS_V12_PAL_200.BIN'; then
+            echo "ERREUR: le BIOS personnel ne doit jamais être inclus dans l'APK public." >&2
+            exit 1
+          fi
+          mkdir -p dist
+          cp "$APK" dist/CHANO-ps2-android10-plus-debug.apk
+          echo "APK validé : $(du -h dist/CHANO-ps2-android10-plus-debug.apk | cut -f1)"
+          echo "Application ID : $(grep '^package:' <<< "$BADGING" | head -n1)"
+          echo "SDK minimum 29 / cible 34 / ABI arm64-v8a : OK"
+
       - name: Publier l'APK CHANO ps2 de test
         uses: actions/upload-artifact@v4
         with:
           name: CHANO-ps2-android10-plus-debug
-          path: external/ametrine/app/build/outputs/apk/debug/*.apk
+          path: dist/CHANO-ps2-android10-plus-debug.apk
           if-no-files-found: error
