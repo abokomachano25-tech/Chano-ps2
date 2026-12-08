@@ -1,12 +1,12 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id("org.jetbrains.kotlin.plugin.compose") }
 android {
     namespace = "com.chano.ps2"
-    compileSdk = 35
+    compileSdk = 34
 
     defaultConfig {
         applicationId = "com.chano.ps2"
         minSdk = 29
-        targetSdk = 35
+        targetSdk = 34
         versionCode = 2
         versionName = "0.2.0"
     }
