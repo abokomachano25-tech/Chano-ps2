@@ -26,7 +26,7 @@ Le routage du second contrôleur est une adaptation de l'entrée Android. Il doi
 
 - Minimum Android : 10 / API 29.
 - Cible de l'application : API 34.
-- SDK de compilation : API 37.
+- SDK de compilation : API 36.
 - ABI native : `arm64-v8a`.
 - NDK : `29.0.14206865`.
 - CMake : `3.31.6`.
@@ -38,7 +38,7 @@ Android 14 / SDK 34 est la cible annoncée pour la télévision de test. Le fonc
 
 Le workflow `.github/workflows/android.yml` :
 1. récupère les sous-modules récursivement ;
-2. installe Java 25, Android SDK 37, NDK 29 et CMake 3.31.6 ;
+2. installe Java 25, Android SDK 36, NDK 29 et CMake 3.31.6 ;
 3. applique `scripts/patch-ametrine.py` ;
 4. exécute `external/ametrine/scripts/setup-armsx2.sh` ;
 5. lance `./gradlew :app:assembleDebug` dans Ametrine ;
