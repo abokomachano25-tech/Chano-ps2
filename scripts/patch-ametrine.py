@@ -140,4 +140,37 @@ fr.write_text('''<?xml version="1.0" encoding="utf-8"?>
 </resources>
 ''', encoding="utf-8")
 
+# Add further French strings without duplicating identifiers already translated above.
+translations = {
+    'library_search': 'Rechercher', 'library_search_close': 'Fermer la recherche',
+    'library_search_hint': 'Titre ou numéro de série', 'library_no_matches': 'Aucun jeu correspondant',
+    'library_sort': 'Trier', 'library_sort_recently_played': 'Récemment joués',
+    'library_sort_title': 'Titre', 'library_sort_play_time': 'Temps de jeu',
+    'library_sort_recently_added': 'Ajoutés récemment', 'library_sort_size': 'Taille',
+    'library_favorite': 'Ajouter aux favoris', 'library_unfavorite': 'Retirer des favoris',
+    'library_rename': 'Renommer', 'library_rename_confirm': 'Enregistrer',
+    'library_resumable': 'Jeu suspendu : reprendre là où tu en étais',
+    'library_game_settings': 'Paramètres du jeu',
+    'bios_region_japan': 'Japon', 'bios_region_usa': 'États-Unis',
+    'bios_region_asia': 'Asie', 'bios_region_china': 'Chine', 'bios_region_unknown': 'Région inconnue',
+    'settings_section_virtual_pad': 'Commandes tactiles', 'settings_section_controllers': 'Manettes',
+    'settings_section_rendering': 'Rendu graphique', 'settings_section_filtering': 'Textures et filtrage',
+    'settings_section_display': 'Affichage', 'settings_section_renderer_options': 'Options du moteur graphique',
+    'settings_section_post_processing': 'Post-traitement', 'settings_section_speed': 'Vitesse',
+    'settings_section_speedhacks': 'Optimisations de vitesse', 'settings_section_cpu_accuracy': 'Précision du processeur',
+    'settings_section_volume': 'Volume', 'settings_section_audio_output': 'Sortie audio',
+    'settings_opt_stretch': 'Étirer', 'settings_opt_custom': 'Personnalisé',
+    'settings_opt_nearest': 'Au plus proche', 'settings_opt_minimum': 'Minimum',
+    'settings_opt_basic': 'Basique', 'settings_opt_medium': 'Moyen', 'settings_opt_high': 'Élevé',
+    'settings_opt_full': 'Complet', 'settings_opt_maximum': 'Maximum',
+    'settings_opt_smooth': 'Lissé', 'settings_opt_sharp': 'Net', 'settings_opt_partial': 'Partiel',
+    'settings_opt_accurate': 'Précis', 'settings_cancel': 'Annuler', 'settings_ok': 'OK',
+}
+fr_data = fr.read_text(encoding='utf-8')
+known = set(re.findall(r'<string name="([^"]+)"', fr_data))
+for key, value in translations.items():
+    if key not in known:
+        fr_data = fr_data.replace('</resources>', f'    <string name="{key}">{value}</string>\\n</resources>')
+fr.write_text(fr_data, encoding='utf-8')
+
 print(f"CHANO patch applied. Release-all sites updated: {release_count}")
