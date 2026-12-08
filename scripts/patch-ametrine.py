@@ -97,7 +97,7 @@ class ChanoWifiPadServer(private val core: EmulatorCore) {
     private val socket = ServerSocket(0)
     private val token = ByteArray(16).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
     @Volatile private var running = false
-    val url: String get() = "http://${localIp()}: ${socket.localPort}/?k=$token".replace(": ", ":")
+    val url: String get() = "http://${localIp()}:${socket.localPort}/?k=$token"
     fun start() {
         if (running) return
         running = true
