@@ -18,7 +18,7 @@ def replace_once(path: Path, old: str, new: str) -> None:
 # CHANO package identity. Keep the upstream Kotlin namespace so the native JNI class names stay intact.
 gradle = root / "app/build.gradle.kts"
 data = gradle.read_text(encoding="utf-8")
-data, n1 = re.subn(r'applicationId = "com\\.kira3\\.ametrine"', 'applicationId = "com.chano.ps2"', data, count=1)
+data, n1 = re.subn(r'applicationId = "com\.kira3\.ametrine"', 'applicationId = "com.chano.ps2"', data, count=1)
 data, n2 = re.subn(r'targetSdk = 37', 'targetSdk = 34', data, count=1)
 if n1 != 1 or n2 != 1:
     raise SystemExit("Could not set CHANO applicationId / Android 14 targetSdk in Ametrine Gradle file")
@@ -82,8 +82,8 @@ replace_once(data,
     '        settings?.let { gamepad.configure(it.controls) }',
     '        settings?.let {\n            gamepad.configure(it.controls)\n            gamepad2.configure(it.controls)\n        }')
 data, release_count = re.subn(
-    r'(?m)^(\\s*)gamepad\\.releaseAll\\(\\)$',
-    lambda m: f'{m.group(1)}gamepad.releaseAll()\\n{m.group(1)}gamepad2.releaseAll()',
+    r'(?m)^(\s*)gamepad\.releaseAll\(\)$',
+    lambda m: m.group(0) + "\n" + m.group(1) + "gamepad2.releaseAll()",
     data
 )
 if release_count < 1:
