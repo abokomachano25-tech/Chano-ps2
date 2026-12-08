@@ -16,7 +16,8 @@ La compatibilité Android 10+ ne garantit donc pas que chaque téléviseur puiss
 
 - Moteur PS2 natif ARMSX2/PCSX2, compilé avec l'application Android Ametrine.
 - Bibliothèque de jeux, BIOS, paramètres graphiques et audio, sauvegardes et états rapides fournis par la base Ametrine.
-- Patch CHANO pour le nom de l'application, les premières traductions françaises et le ciblage Android 14.
+- Marque CHANO, bannière de lancement Android TV et catégorie Leanback pour les télécommandes.
+- Traductions françaises étendues pour la bibliothèque, le BIOS et plusieurs catégories/options des paramètres ; quelques écrans avancés peuvent rester en anglais.
 - Routage logiciel des deux premières manettes physiques vers les ports PS2 1 et 2. La compilation confirme le code, mais le fonctionnement de deux contrôleurs doit encore être testé sur le téléviseur avec un jeu multijoueur compatible.
 - Interface française partielle : les écrans principaux de bibliothèque, BIOS et paramètres sont traduits ; des écrans avancés peuvent encore afficher des textes anglais.
 
@@ -38,7 +39,7 @@ L'APK n'est publiable comme artefact qu'après réussite de toutes ces étapes. 
 
 ## Fonctions encore à terminer / vérifier
 
-Le moteur natif et le lancement réel des jeux doivent être validés sur la TV cible. L'affectation de deux manettes doit être testée avec des contrôleurs réels. Le contrôleur iPhone via Wi-Fi, une interface Android TV entièrement optimisée, les profils Chano Graphics Enhancer et la traduction complète restent des développements séparés.
+Le moteur natif et le lancement réel des jeux doivent être validés sur la TV cible. L'affectation de deux manettes doit être testée avec des contrôleurs réels. Le contrôleur iPhone via Wi-Fi reste à développer et à tester. L'interface Leanback et la bannière TV sont ajoutées, mais la navigation complète à la télécommande doit être validée sur le téléviseur. Les profils graphiques s'appuient pour l'instant sur les réglages et préréglages natifs d'Ametrine ; aucun profil CHANO autonome n'est encore ajouté.
 
 ## Licences
 
