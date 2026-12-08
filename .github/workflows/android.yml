@@ -36,7 +36,7 @@ jobs:
           # alors que certains outils Gradle recherchent le chemin android-37.
           ln -s "$ANDROID_SDK_ROOT/platforms/android-37.0" "$ANDROID_SDK_ROOT/platforms/android-37"
 
-      - name: Appliquer la marque CHANO, le BIOS privé et les deux ports manette
+      - name: Appliquer la marque CHANO et les deux ports manette
         run: python3 scripts/patch-ametrine.py external/ametrine
 
       - name: Préparer les dépendances natives ARMSX2
