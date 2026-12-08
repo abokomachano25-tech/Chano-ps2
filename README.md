@@ -17,28 +17,14 @@ La compatibilité Android 10+ ne garantit donc pas que chaque téléviseur puiss
 - Moteur PS2 natif ARMSX2/PCSX2, compilé avec l'application Android Ametrine.
 - Bibliothèque de jeux, BIOS, paramètres graphiques et audio, sauvegardes et états rapides fournis par la base Ametrine.
 - Patch CHANO pour le nom de l'application, les premières traductions françaises et le ciblage Android 14.
-- Routage prévu des deux premières manettes physiques vers les ports PS2 1 et 2. Le multijoueur dépend du jeu PS2 et doit être testé avec deux manettes sur le téléviseur.
+- Routage logiciel des deux premières manettes physiques vers les ports PS2 1 et 2. La compilation confirme le code, mais le fonctionnement de deux contrôleurs doit encore être testé sur le téléviseur avec un jeu multijoueur compatible.
 - Interface française partielle : les écrans principaux de bibliothèque, BIOS et paramètres sont traduits ; des écrans avancés peuvent encore afficher des textes anglais.
 
 ## BIOS et jeux
 
 Aucun BIOS Sony ni jeu commercial n'est distribué dans le dépôt public. Utilise uniquement un BIOS extrait d'une console que tu es autorisé à utiliser et tes propres copies de jeux.
 
-Le script de patch installe automatiquement le BIOS personnel s'il a été placé dans les assets privés avant la compilation. Au premier scan de la bibliothèque, l'application le copie dans son dossier privé et le sélectionne. Sans asset privé, l'import manuel reste disponible.
-
-Pour préparer une compilation privée avec ton BIOS :
-
-```bash
-git clone --recurse-submodules https://github.com/abokomachano25-tech/Chano-ps2.git
-cd Chano-ps2
-bash scripts/package-private-bios.sh "/chemin/SCPH-70004_BIOS_V12_PAL_200.BIN"
-python3 scripts/patch-ametrine.py external/ametrine
-bash external/ametrine/scripts/setup-armsx2.sh
-cd external/ametrine
-./gradlew :app:assembleDebug
-```
-
-Le fichier BIOS est exclu de Git par `.gitignore`. Ne le pousse jamais sur GitHub.
+Le BIOS n'est jamais intégré à l'APK, copié automatiquement ou sélectionné par le script de compilation. Au premier lancement, ouvre les paramètres BIOS de l'émulateur et importe manuellement un fichier BIOS extrait de ta propre console. Le fichier reste dans le stockage privé de l'application.
 
 ## Compilation de test GitHub
 
