@@ -31,7 +31,7 @@ jobs:
 
       - name: Installer Android SDK, NDK et CMake requis par ARMSX2
         run: |
-          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;3.31.6"
+          sdkmanager "platforms;android-37" "build-tools;36.0.0" "ndk;29.0.14206865" "cmake;3.31.6"
 
       - name: Appliquer la marque CHANO, le BIOS privé et les deux ports manette
         run: python3 scripts/patch-ametrine.py external/ametrine
