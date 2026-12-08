@@ -15,6 +15,9 @@ jobs:
       - name: Récupérer le code
         uses: actions/checkout@v4
 
+      - name: Récupérer les sources Android Ametrine
+        run: git submodule update --init --depth 1 external/ametrine
+
       - name: Installer Java 17
         uses: actions/setup-java@v4
         with:
