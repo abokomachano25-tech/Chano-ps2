@@ -1,6 +1,6 @@
 # CHANO ps2
 
-Application Android TV en français, avec une version Android minimale fixée à **Android 10 (API 29)** et une cible de compilation Android 15 (API 35). Le projet est prévu pour Android 10 et versions ultérieures, sous réserve de compatibilité matérielle.
+Application Android TV en français, avec une version Android minimale fixée à **Android 10 (API 29)** et une cible de compilation Android 14 (API 34). Le projet est prévu pour Android 10 et versions ultérieures, sous réserve de compatibilité matérielle.
 
 ## Objectifs
 - Interface Android TV en français et navigation à la télécommande.
