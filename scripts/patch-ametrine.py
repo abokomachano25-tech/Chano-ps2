@@ -36,7 +36,7 @@ for module_gradle in (root / "app/build.gradle.kts", root / "emucore/build.gradl
     count = module_data.count("version = release(37)")
     if count != 1:
         raise SystemExit(f"Could not set compile SDK 37 in {module_gradle}")
-    module_data = module_data.replace("version = release(37)", "version = release(36)")
+    module_data = module_data.replace("version = release(37)", "version = release(37)")
     if count != 1:
         raise SystemExit(f"Could not set compile SDK 37 in {module_gradle}")
     module_gradle.write_text(module_data, encoding="utf-8")
