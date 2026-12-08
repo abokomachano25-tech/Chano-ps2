@@ -15,11 +15,8 @@ if [[ ! -f "$SOURCE" ]]; then
   exit 1
 fi
 
-if [[ "$(basename "$SOURCE")" != "$EXPECTED_NAME" ]]; then
-  echo "Le fichier doit s'appeler exactement $EXPECTED_NAME" >&2
-  exit 1
-fi
-
+# Accepte aussi les noms renommés automatiquement par iOS (ex. "(1).BIN").
+# Le fichier sera toujours installé sous le nom attendu par le moteur.
 SIZE="$(wc -c < "$SOURCE" | tr -d ' ')"
 if [[ "$SIZE" != "4194304" ]]; then
   echo "Taille inattendue: $SIZE octets (4 194 304 attendus)." >&2
