@@ -97,7 +97,7 @@ class ChanoWifiPadServer(private val core: EmulatorCore) {
     private val socket = ServerSocket(0)
     private val token = ByteArray(16).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
     @Volatile private var running = false
-    val url: String get() = "http://\${localIp()}: \${socket.localPort}/?k=\$token".replace(": ", ":")
+    val url: String get() = "http://${localIp()}: ${socket.localPort}/?k=$token".replace(": ", ":")
     fun start() {
         if (running) return
         running = true
@@ -158,7 +158,7 @@ class ChanoWifiPadServer(private val core: EmulatorCore) {
     private fun reply(client: java.net.Socket, code: Int, body: String) {
         val bytes = body.toByteArray(Charsets.UTF_8)
         val reason = if (code == 200) "OK" else if (code == 403) "Forbidden" else "Not Found"
-        val head = "HTTP/1.1 \$code \$reason\\r\\nContent-Type: text/html; charset=utf-8\\r\\nContent-Length: \${bytes.size}\\r\\nConnection: close\\r\\nCache-Control: no-store\\r\\n\\r\\n"
+        val head = "HTTP/1.1 $code $reason\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\nCache-Control: no-store\r\n\r\n"
         client.getOutputStream().apply { write(head.toByteArray(Charsets.US_ASCII)); write(bytes); flush() }
     }
     private fun localIp(): String = try {
@@ -177,7 +177,7 @@ class ChanoWifiPadServer(private val core: EmulatorCore) {
 
 activity = root / "app/src/main/java/com/kira3/ametrine/emulation/EmulationActivity.kt"
 data = activity.read_text(encoding="utf-8")
-data = replace_text_once(data, "import com.kira3.ametrine.emulation.input.GamepadInput", "import com.kira3.ametrine.emulation.input.GamepadInput\\nimport com.kira3.ametrine.emulation.input.ChanoWifiPadServer")
+data = replace_text_once(data, "import com.kira3.ametrine.emulation.input.GamepadInput", "import com.kira3.ametrine.emulation.input.GamepadInput\nimport com.kira3.ametrine.emulation.input.ChanoWifiPadServer")
 data = replace_text_once(data, '    private val gamepad by lazy { GamepadInput(core) }',
     '    private val gamepad by lazy { GamepadInput(core) }\n    private var chanoWifiPad: ChanoWifiPadServer? = null')
 data = replace_text_once(data, '    override fun onStart() {\n        super.onStart()',
@@ -188,7 +188,7 @@ data = replace_text_once(data, '    override fun onStart() {\n        super.onSt
                 ChanoWifiPadServer(core).also { server ->
                     chanoWifiPad = server
                     server.start()
-                    Toast.makeText(this, "Manette iPhone : \${server.url}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "Manette iPhone : ${server.url}", Toast.LENGTH_LONG).show()
                 }
             }.onFailure { Log.w(TAG, "CHANO Wi-Fi controller failed to start", it) }
         }''')
