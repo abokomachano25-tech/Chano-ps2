@@ -17,7 +17,7 @@ Le script `scripts/patch-ametrine.py` applique les adaptations suivantes dans le
 1. Nom visible **CHANO ps2** et identifiant Android `com.chano.ps2`.
 2. `minSdk 29` conservé et `targetSdk 34` pour Android 14.
 3. Traductions françaises des écrans essentiels de bibliothèque, BIOS et paramètres.
-4. Installation automatique d'un BIOS personnel depuis l'asset privé `bios/SCPH-70004_BIOS_V12_PAL_200.BIN`, copie dans le stockage privé, puis sélection s'il n'existe pas déjà de BIOS choisi.
+4. Aucun BIOS n'est intégré ni installé automatiquement : l'utilisateur l'importe manuellement depuis l'écran BIOS de l'émulateur.
 5. Deux instances de traitement des manettes : première manette physique vers le port PS2 1, seconde vers le port PS2 2.
 
 Le routage du second contrôleur est une adaptation de l'entrée Android. Il doit être validé avec deux modèles de manettes réels et avec un jeu qui prend effectivement en charge le multijoueur local. Une manette supplémentaire ne rend pas un jeu solo multijoueur.
@@ -44,19 +44,9 @@ Le workflow `.github/workflows/android.yml` :
 5. lance `./gradlew :app:assembleDebug` dans Ametrine ;
 6. publie l'APK debug si la compilation réussit.
 
-## BIOS privé
+## BIOS manuel
 
-Aucun BIOS Sony n'est stocké dans Git ni ajouté à un artefact public. Pour créer un APK personnel contenant le BIOS fourni par l'utilisateur, lancer à la racine du dépôt :
-
-```bash
-bash scripts/package-private-bios.sh "/chemin/SCPH-70004_BIOS_V12_PAL_200.BIN"
-python3 scripts/patch-ametrine.py external/ametrine
-bash external/ametrine/scripts/setup-armsx2.sh
-cd external/ametrine
-./gradlew :app:assembleDebug
-```
-
-Le script de packaging vérifie le nom et la taille de 4 194 304 octets. Le fichier est exclu de Git. L'application le copie automatiquement au premier scan de la bibliothèque et le sélectionne si aucun BIOS n'est déjà configuré. Si le fichier n'est pas présent au moment de la compilation, l'import manuel reste disponible.
+Aucun BIOS Sony n'est stocké dans Git ni ajouté à l'APK public. L'utilisateur démarre l'application, ouvre l'écran BIOS de l'émulateur et choisit manuellement son propre fichier BIOS depuis le stockage de la TV. Le BIOS n'est ni copié depuis les assets ni sélectionné automatiquement par un script CHANO.
 
 ## Limites à ne pas confondre avec une fonction terminée
 
