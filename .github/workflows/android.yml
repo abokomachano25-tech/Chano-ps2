@@ -11,40 +11,42 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
-      - name: Récupérer le code
+      - name: Récupérer CHANO ps2 et tous les sous-modules
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
-      - name: Récupérer les sources Android Ametrine
-        run: git submodule update --init --depth 1 external/ametrine
-
-      - name: Installer Java 17
+      - name: Installer Java 25
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "25"
 
       - name: Installer les outils Android
         uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
 
-      - name: Installer Android SDK 34
-        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
-
-      - name: Installer Gradle 8.9
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.9"
-
-      - name: Vérifier et compiler l'application Android
+      - name: Installer Android SDK, NDK et CMake requis par ARMSX2
         run: |
-          gradle --version
-          gradle :app:assembleDebug
+          sdkmanager "platforms;android-37" "build-tools;37.0.0" "ndk;29.0.14206865" "cmake;3.31.6"
 
-      - name: Publier APK de test
+      - name: Appliquer la marque CHANO, le BIOS privé et les deux ports manette
+        run: python3 scripts/patch-ametrine.py external/ametrine
+
+      - name: Préparer les dépendances natives ARMSX2
+        working-directory: external/ametrine
+        run: bash scripts/setup-armsx2.sh
+
+      - name: Compiler le véritable émulateur PS2 Android
+        working-directory: external/ametrine
+        run: ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Publier l'APK CHANO ps2 de test
         uses: actions/upload-artifact@v4
         with:
           name: CHANO-ps2-android10-plus-debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: external/ametrine/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
