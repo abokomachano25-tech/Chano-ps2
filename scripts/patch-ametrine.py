@@ -15,6 +15,12 @@ def replace_once(path: Path, old: str, new: str) -> None:
         raise SystemExit(f"Expected exactly one match in {path}: {old[:90]!r}; found {count}")
     path.write_text(data.replace(old, new), encoding="utf-8")
 
+def replace_text_once(data: str, old: str, new: str) -> str:
+    count = data.count(old)
+    if count != 1:
+        raise SystemExit(f"Expected exactly one source match: {old[:90]!r}; found {count}")
+    return data.replace(old, new)
+
 # CHANO package identity. Keep the upstream Kotlin namespace so the native JNI class names stay intact.
 gradle = root / "app/build.gradle.kts"
 data = gradle.read_text(encoding="utf-8")
@@ -96,7 +102,7 @@ bios_repo.write_text(data, encoding="utf-8")
 # Separate physical controllers are assigned to the two independent PS2 ports.
 activity = root / "app/src/main/java/com/kira3/ametrine/emulation/EmulationActivity.kt"
 data = activity.read_text(encoding="utf-8")
-replace_once(data,
+data = replace_text_once(data,
     '    private val gamepad by lazy { GamepadInput(core) }',
     '    private val gamepad by lazy { GamepadInput(core, port = 0) }\n    private val gamepad2 by lazy { GamepadInput(core, port = 1) }')
 replace_once(data,
