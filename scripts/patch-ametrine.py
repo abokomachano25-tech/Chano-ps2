@@ -3,6 +3,7 @@
 from pathlib import Path
 import re
 import sys
+import xml.etree.ElementTree as ET
 
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "external/ametrine")
 if not (root / "app/build.gradle.kts").is_file():
@@ -51,9 +52,13 @@ replace_once(manifest,
     '<category android:name="android.intent.category.LAUNCHER" />\n                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />')
 
 # Scalable banner for Android TV launchers.
-replace_once(manifest, 'android:name=".MainActivity"', 'android:banner="@drawable/chano_tv_banner"\\n            android:name=".MainActivity"')
+replace_once(manifest, 'android:name=".MainActivity"', 'android:banner="@drawable/chano_tv_banner"\n            android:name=".MainActivity"')
 banner = root / "app/src/main/res/drawable/chano_tv_banner.xml"
 banner.parent.mkdir(parents=True, exist_ok=True)
+# Validate generated Android XML before Gradle starts.
+ET.parse(manifest)
+ET.parse(banner)
+
 banner.write_text('''<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="320dp" android:height="180dp" android:viewportWidth="320" android:viewportHeight="180">
