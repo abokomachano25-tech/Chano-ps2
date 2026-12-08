@@ -24,6 +24,14 @@ if n1 != 1 or n2 != 1:
     raise SystemExit("Could not set CHANO applicationId / Android 14 targetSdk in Ametrine Gradle file")
 gradle.write_text(data, encoding="utf-8")
 
+# Use the latest stable Android SDK available to the runner; the app still targets API 34.
+for module_gradle in (root / "app/build.gradle.kts", root / "emucore/build.gradle.kts"):
+    module_data = module_gradle.read_text(encoding="utf-8")
+    module_data, count = re.subn(r'version = release\\(37\\)', 'version = release(36)', module_data)
+    if count != 1:
+        raise SystemExit(f"Could not set compile SDK 36 in {module_gradle}")
+    module_gradle.write_text(module_data, encoding="utf-8")
+
 strings = root / "app/src/main/res/values/strings.xml"
 replace_once(strings, '<string name="app_name">Ametrine</string>', '<string name="app_name">CHANO ps2</string>')
 
