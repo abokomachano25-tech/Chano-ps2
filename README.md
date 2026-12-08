@@ -19,6 +19,7 @@ La compatibilité Android 10+ ne garantit donc pas que chaque téléviseur puiss
 - Marque CHANO, bannière de lancement Android TV et catégorie Leanback pour les télécommandes.
 - Traductions françaises étendues pour la bibliothèque, le BIOS et plusieurs catégories/options des paramètres ; quelques écrans avancés peuvent rester en anglais.
 - Routage logiciel des deux premières manettes physiques vers les ports PS2 1 et 2. La compilation confirme le code, mais le fonctionnement de deux contrôleurs doit encore être testé sur le téléviseur avec un jeu multijoueur compatible.
+- Manette iPhone expérimentale via le navigateur Safari : pendant une partie, l'application affiche une adresse locale protégée par un jeton. L'iPhone et la TV doivent être sur le même Wi-Fi ; la page pilote le port PS2 2 sans cloud. Fonction à valider en conditions réelles.
 - Interface française partielle : les écrans principaux de bibliothèque, BIOS et paramètres sont traduits ; des écrans avancés peuvent encore afficher des textes anglais.
 
 ## BIOS et jeux
@@ -39,7 +40,7 @@ L'APK n'est publiable comme artefact qu'après réussite de toutes ces étapes. 
 
 ## Fonctions encore à terminer / vérifier
 
-Le moteur natif et le lancement réel des jeux doivent être validés sur la TV cible. L'affectation de deux manettes doit être testée avec des contrôleurs réels. Le contrôleur iPhone via Wi-Fi reste à développer et à tester. L'interface Leanback et la bannière TV sont ajoutées, mais la navigation complète à la télécommande doit être validée sur le téléviseur. Les profils graphiques s'appuient pour l'instant sur les réglages et préréglages natifs d'Ametrine ; aucun profil CHANO autonome n'est encore ajouté.
+Le moteur natif et le lancement réel des jeux doivent être validés sur la TV cible. L'affectation de deux manettes doit être testée avec des contrôleurs réels. Le contrôleur iPhone via Wi-Fi est maintenant intégré en version expérimentale ; l'accès réseau local, l'affichage de l'adresse et les commandes doivent être testés sur la TV et l'iPhone. L'interface Leanback et la bannière TV sont ajoutées, mais la navigation complète à la télécommande doit être validée sur le téléviseur. Les profils graphiques s'appuient pour l'instant sur les réglages et préréglages natifs d'Ametrine ; aucun profil CHANO autonome n'est encore ajouté.
 
 ## Licences
 
