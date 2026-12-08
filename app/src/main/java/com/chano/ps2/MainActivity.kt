@@ -105,7 +105,7 @@ class MainActivity : ComponentActivity(), InputManager.InputDeviceListener {
     }
 
     private fun refreshControllers() {
-        val found = InputDevice.getDeviceIds().mapNotNull { id ->
+        val found = InputDevice.getDeviceIds().toList().mapNotNull { id ->
             val device = InputDevice.getDevice(id) ?: return@mapNotNull null
             val sources = device.sources
             val gamepad = sources and InputDevice.SOURCE_GAMEPAD == InputDevice.SOURCE_GAMEPAD
